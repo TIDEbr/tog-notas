@@ -1,5 +1,5 @@
 const PREFIX='cena-github:'+self.registration.scope+':';
-const CACHE=PREFIX+'v8.9.3';
+const CACHE=PREFIX+'v8.9.5';
 const IMAGES=PREFIX+'image-cache';
 const FILES=['./','./index.html','./app.js','./manifest.webmanifest','./tog-icon-192.png','./tog-icon-512.png','./tog-icon-maskable.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})));await self.skipWaiting()})()));
