@@ -1,6 +1,7 @@
 const PREFIX='cena-github:'+self.registration.scope+':';
-const CACHE=PREFIX+'v8.9-final';
+const CACHE=PREFIX+'v8.9.2-final';
+const IMAGES=PREFIX+'image-cache';
 const FILES=['./','./index.html','./app.js','./manifest.webmanifest','./tog-icon-192.png','./tog-icon-512.png','./tog-icon-maskable.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})));await self.skipWaiting()})()));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||!u.href.startsWith(self.registration.scope))return;if(e.request.mode==='navigate'){e.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match('./index.html')||fetch(e.request)})());return}e.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match(e.request)||fetch(e.request)})())});
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==CACHE&&k!==IMAGES)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;if(e.request.destination==='image'&&u.protocol==='https:'&&!u.href.startsWith(self.registration.scope)){e.respondWith((async()=>{const c=await caches.open(IMAGES);const cached=await c.match(e.request);if(cached)return cached;const r=await fetch(e.request);if(r.ok||r.type==='opaque'){try{await c.put(e.request,r.clone());const keys=await c.keys();for(const k of keys.slice(0,Math.max(0,keys.length-40)))await c.delete(k)}catch{}}return r})());return}if(!u.href.startsWith(self.registration.scope))return;if(e.request.mode==='navigate'){e.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match('./index.html')||fetch(e.request)})());return}e.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match(e.request)||fetch(e.request)})())});
